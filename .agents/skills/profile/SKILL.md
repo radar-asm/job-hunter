@@ -10,6 +10,8 @@ Candidate-specific data is local and intentionally ignored by Git:
 - `src/candidate/profile.md`
 - `src/candidate/CV.pdf`
 
+The repository root contains `profile.example.md` as a fictional, comprehensive template. To initialize a local profile, copy it with `mkdir -p src/candidate && cp profile.example.md src/candidate/profile.md`, then replace every sample value. Never use the Joe Doe sample as real candidate data or commit the copied file.
+
 The files may be absent on a clean checkout. Verify that they exist before relying on them. Do not create placeholder personal details or commit candidate files.
 
 ## Use of candidate information
