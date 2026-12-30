@@ -1,0 +1,68 @@
+# Local credentials and environment
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+coverage/
+dist/
+build/
+
+# Browser automation state and downloads
+.browser-profile/
+.browser-profile-*/
+.browser-profile-temp/
+.browser-profile-temp-*/
+.playwright-cli/
+.playwright-mcp/
+.playwright/
+downloads/
+screenshots/
+
+# Agent and tool state
+.assistant/
+.claude/
+.devin/
+.impeccable/
+.acp-connector/state.json
+.acp-connector/*.migrated
+acp-connector.*.jsonc
+agent-browser.local.json
+
+# Runtime data and logs
+data/
+logs/
+*.log
+.tmp-*
+.tmp_*
+orca/
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-*
+*.sqlite3
+
+
+# Generated/private documents and exports
+assets/*.html
+assets/*.pdf
+uploads/
+
+# OS metadata
+.DS_Store
+
+# Browser profiles and authentication data
+**/.browser-profile/
+**/Cookies
+**/Cookies-journal
+candidate/*
+
+# Personal candidate data (never commit)
+/profile.md
+/CV.pdf
