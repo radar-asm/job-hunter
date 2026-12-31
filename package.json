@@ -17,6 +17,7 @@
     "browser:doctor": "tsx src/index.ts doctor",
     "jobs": "tsx src/jobs/cli.ts",
     "actions": "tsx src/actions/cli.ts",
+    "db": "tsx src/db/cli.ts",
     "email": "tsx src/email/cli.ts"
   },
   "dependencies": {
