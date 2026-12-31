@@ -6,7 +6,7 @@ description: Inspect and safely use Job Hunter's local SQLite jobs and actions t
 
 ## Database location
 
-The CLI resolves the database path in this order:
+All database commands resolve the file in this order:
 1. `JOB_HUNTER_DB`
 2. Legacy compatibility alias `JOBSEEKER_DB`
 3. `job-hunter.db` in the current working directory
@@ -30,7 +30,43 @@ Target types are `job_url` and `recipient_email`. Statuses are `pending`, `sent`
 
 The old `applications` table is explicitly dropped when `ensureActionSchema` runs. Do not recreate it or build a parallel history table.
 
-## Operational commands
+## Read-only inspection
+
+Use the dedicated `db` CLI for agent-readable JSON output:
+
+```bash
+npm run db -- summary
+npm run db -- jobs list --limit 20
+npm run db -- jobs search "typescript backend" --limit 20
+npm run db -- jobs list --source remotive --limit 20
+npm run db -- jobs show 42
+npm run db -- actions list --status submitted --limit 20
+npm run db -- actions list --channel email --company example.com
+npm run db -- actions show 15
+npm run db -- actions show 15 --include-content
+```
+
+Commands:
+- `summary`: total jobs/actions and action counts grouped by status and channel.
+- `jobs list`: recent jobs, optionally filtered by `--query` and `--source`.
+- `jobs search <text>`: search title, company, description, and normalized role.
+- `jobs show <id>`: inspect one job.
+- `actions list`: recent actions, optionally filtered by `--channel`, `--status`, and `--company`.
+- `actions show <id>`: inspect one action.
+
+Pagination defaults to 20 rows. `--limit` must be 1–100; `--offset` must be a non-negative integer. Results are JSON. Missing IDs and invalid arguments fail with a non-zero exit code.
+
+The CLI opens SQLite with read-only access. It does not create tables, run schema initialization, migrate, reserve, update, delete, or accept arbitrary SQL. Do not use discovery or action commands as a substitute for inspection.
+
+### Privacy rules
+
+- Action list/show redact recruiter email target keys.
+- Stored email recipient, subject, and body are excluded by default.
+- `actions show <id> --include-content` explicitly reveals the stored email content. Use only when the user asks to inspect that message.
+- Never expose candidate data or email contents in unrelated output, logs, tests, or documentation.
+- Do not query or print credentials, cookies, browser state, or secrets.
+
+## Operational write commands
 
 ```bash
 npm run jobs -- discover "typescript backend developer"
