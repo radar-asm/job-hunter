@@ -64,5 +64,4 @@ uploads/
 candidate/*
 
 # Personal candidate data (never commit)
-/profile.md
-/CV.pdf
+src/candidate/*
