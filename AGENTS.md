@@ -55,6 +55,7 @@ Use the company domain as `--company-key` whenever it is known. Use the same can
 - Never print, copy into logs, commit, or transmit cookies, tokens, passwords, or session state.
 - Do not solve or bypass CAPTCHA, rate limits, or platform security controls.
 - Read the relevant site guide before interacting with a supported site. Site guides are operational notes, not proof that a workflow is automated by the application.
+- When a form field is already prefilled (for example, an email that the platform suggests), leave it unchanged. Only fill fields that are required and currently empty.
 
 ## Candidate data and privacy
 
@@ -91,3 +92,31 @@ Use only the skill relevant to the current task:
 - `incident-capture`: record reproducible operational failures.
 
 Do not load every skill for every task. Read the smallest relevant skill set.
+
+
+## Browser Automation
+
+Use the project's browser CLI exclusively:
+
+npm run browser -- <command>
+
+Rules:
+1. Run browser doctor before diagnosing environment issues.
+2. Use headed mode when visual debugging is necessary.
+3. Execute one browser action at a time.
+4. Inspect the result after every navigation, click, form submission
+   or significant page change.
+5. Use snapshot -i to discover interactive elements.
+6. Never reuse stale @eN references after page changes.
+7. Wait for navigation or dynamic content before taking another snapshot.
+8. Never assume an action succeeded without observing its result.
+9. Preserve the existing browser profile and authenticated sessions.
+10. Do not create a new browser profile or clear browser data.
+11. Close the browser only when the workflow is finished.
+
+Example:
+
+npm run browser -- open https://example.com --headed
+npm run browser -- exec snapshot -i
+npm run browser -- exec click @e1
+npm run browser -- exec snapshot -i
