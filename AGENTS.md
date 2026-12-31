@@ -9,6 +9,7 @@ The current implementation provides:
 - Job discovery from the Remotive and Remote OK JSON APIs.
 - Job normalization, deduplication, and persistence in local SQLite.
 - A shared SQLite `actions` ledger and cross-channel anti-spam reservation.
+- A read-only database inspection CLI for jobs, actions, and aggregate counts.
 - SMTP email sending through Nodemailer, wrapped by the action ledger.
 - Vitest tests and TypeScript typechecking.
 
@@ -18,12 +19,13 @@ Do not describe roadmap items as implemented. In particular, do not claim automa
 
 1. **Prepare candidate data** from the local, ignored candidate directory. Read `src/candidate/profile.md` and use the configured CV only when they exist. Never invent candidate facts.
 2. **Discover jobs** with `npm run jobs -- discover "<query>"`. The currently implemented sources are `remotive`, `remoteok`, and `all`.
-3. **Review and match** discovered jobs against the candidate profile and search strategy. Matching is an agent/human assessment; there is no automated score command.
-4. **Choose one concrete action**: LinkedIn Easy Apply, an external ATS form, or recruiter email. Do not reserve actions during discovery or matching.
-5. **Run the anti-spam preflight immediately before the real attempt** with `npm run actions -- can-contact ...`. A successful preflight creates a `pending` reservation.
-6. **Execute the action** using the existing browser profile or tracked SMTP command. Do not bypass a blocked reservation.
-7. **Record the outcome**: `submitted` only after visible platform confirmation, `sent` after SMTP reports success, `failed` for a definitive failure, and `unknown` when the external outcome cannot be established.
-8. **Report evidence and unresolved items**. Never automatically retry `unknown` actions.
+3. **Inspect persisted state** with the read-only database CLI documented below. Use it to avoid acting on stale, duplicate, or already-contacted opportunities.
+4. **Review and match** discovered jobs against the candidate profile and search strategy. Matching is an agent/human assessment; there is no automated score command.
+5. **Choose one concrete action**: LinkedIn Easy Apply, an external ATS form, or recruiter email. Do not reserve actions during discovery or matching.
+6. **Run the anti-spam preflight immediately before the real attempt** with `npm run actions -- can-contact ...`. A successful preflight creates a `pending` reservation.
+7. **Execute the action** using the existing browser profile or tracked SMTP command. Do not bypass a blocked reservation.
+8. **Record the outcome**: `submitted` only after visible platform confirmation, `sent` after SMTP reports success, `failed` for a definitive failure, and `unknown` when the external outcome cannot be established.
+9. **Verify the persisted result** with `npm run db -- actions show <id>` and report evidence and unresolved items. Never automatically retry `unknown` actions.
 
 ## Persistence model
 
@@ -33,6 +35,41 @@ SQLite is the local source of truth. The default database is `job-hunter.db`; `J
 - `actions`: application and outbound-contact attempts across `easy_apply`, `external_form`, and `email`.
 
 Do not introduce or refer to a separate `applications`, `messages`, `preferences`, `users`, `company_registrations`, workflow-run, or contact CRM schema unless the implementation is deliberately changed and tested. The old `applications` table is dropped by `ensureActionSchema`.
+
+### Read-only database CLI
+
+Use `npm run db -- <command>` to inspect persisted state. This CLI opens the selected SQLite file in read-only mode. It does not create tables, run migrations, reserve actions, update records, or execute arbitrary SQL.
+
+```bash
+# Counts and action breakdown
+npm run db -- summary
+
+# List recent jobs
+npm run db -- jobs list --limit 20
+
+# Search jobs by title, company, description, or normalized role
+npm run db -- jobs search "typescript backend" --limit 20
+
+# Filter jobs by source
+npm run db -- jobs list --source remotive --limit 20
+
+# Inspect one job
+npm run db -- jobs show 42
+
+# List actions, optionally filtered
+npm run db -- actions list --status submitted --limit 20
+npm run db -- actions list --channel email --company example.com
+
+# Inspect one action
+npm run db -- actions show 15
+
+# Explicitly reveal stored email recipient, subject, and body
+npm run db -- actions show 15 --include-content
+```
+
+All commands return JSON for reliable agent consumption. Pagination defaults to 20 rows; `--limit` accepts 1–100 and `--offset` accepts non-negative integers. Job searches and all filters use parameterized values. Missing job/action IDs produce an error.
+
+**Privacy:** action list/show output redacts recruiter email target keys and does not include email body, recipient, or subject by default. Use `--include-content` only when the user explicitly needs to inspect the stored email. Never paste candidate personal data, private email content, or credentials into logs or unrelated reports. Do not use raw SQL or bypass the CLI to mutate the database.
 
 ### Action policy
 
@@ -66,7 +103,7 @@ Use the company domain as `--company-key` whenever it is known. Use the same can
 
 ## Engineering workflow
 
-- Treat `dev` as the source branch. Create a focused branch from the latest `dev`; open a PR targeting `dev`. Do not merge without explicit authorization.
+- Treat the repository's current default branch as the source branch. Create a focused branch from its latest commit and open a PR targeting that same default branch. Do not assume a `dev` branch exists; do not merge without explicit authorization.
 - Before changing application code, state the intended behavior and allowed files.
 - Keep diffs minimal and domain-scoped. No unrelated cleanup, broad renames, or speculative abstractions.
 - For behavior changes, use TDD: reproduce with a failing test, implement the smallest fix, then run focused tests.
